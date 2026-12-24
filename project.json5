@@ -1,0 +1,34 @@
+// For repos generated from template-python-app: extends the default policy and keeps Renovate out of
+// template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>code-is-magic/config-renovate:default.json5"],
+  // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
+  // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
+  // substring of a real path, which leaves only the root-anchored glob match.
+  // The v1 (template-python-app) layout only: template-core v2 repos render their own ignorePaths, one
+  // entry per owned file (template-core D93), which replaces this list (ignorePaths is not mergeable).
+  // Delete it once no v1 repo extends this preset.
+  ignorePaths: [".devcontainer/**", ".github/workflows/**", "[.]pre-commit-config.yaml", "[D]ockerfile"],
+  // Template-owned: the template pins its own tools; nothing to extract from renovate-config presets.
+  "renovate-config": { enabled: false },
+  packageRules: [
+    {
+      // copier's `gh:owner/repo` shorthand is not a git URL, so the copier manager's git-tags lookup
+      // finds nothing and template releases never arrive. Look the tags up on GitHub instead.
+      matchManagers: ["copier"],
+      matchDepNames: ["/^gh:/"],
+      overrideDatasource: "github-tags",
+      overridePackageName: "{{{replace '^gh:' '' depName}}}",
+      // Our own template, not third-party code: the supply-chain cooldown does not apply (AU1).
+      minimumReleaseAge: null,
+    },
+    {
+      // The Python minor is a copier answer (D16) and .python-version is template-owned: it changes
+      // through the template, never as a Renovate bump that the next `make update` would revert.
+      matchManagers: ["pep621", "pyenv"],
+      matchDepNames: ["python"],
+      enabled: false,
+    },
+  ],
+}
