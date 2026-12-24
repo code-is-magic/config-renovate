@@ -19,13 +19,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-OWNER = "Richard-Lynch"
+OWNER = "code-is-magic"
 # Every owner this repo has lived under or will: the literals `check` looks for.
 KNOWN = ("Richard-Lynch", "code-is-magic")
 # The only files allowed to name OWNER (`set` rewrites them); this file and its test aside.
 FILES = (
     ".claude/skills/release/SKILL.md",
-    "Makefile",
     "README.md",
     "project.json5",
     "renovate.json5",
@@ -33,9 +32,15 @@ FILES = (
 # Files that may carry a dual-owner line.
 # default.json5's own-tools matcher accepts both owners until the last repo has moved (cleanup C1).
 DUAL: tuple[str, ...] = ("default.json5",)
+# Coordinates that stay under another owner: this repo is the organisation's working copy and
+# these repos have not moved yet. `check` accepts a line that names one and `set` leaves it alone.
+EXTERNAL: tuple[str, ...] = (
+    "Richard-Lynch/devkit-core",
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-SELF = ("tools/owner.py", "tools/test_owner.py")
+# MIGRATED_FROM.md records the original's address, so it names the old owner for good.
+SELF = ("tools/owner.py", "tools/test_owner.py", "MIGRATED_FROM.md")
 
 
 def literal(owner: str) -> re.Pattern[str]:
@@ -45,6 +50,10 @@ def literal(owner: str) -> re.Pattern[str]:
 
 def dual(line: str) -> bool:
     return all(literal(owner).search(line) for owner in KNOWN)
+
+
+def external(line: str) -> bool:
+    return any(name.lower() in line.lower() for name in EXTERNAL)
 
 
 def tracked(root: Path) -> list[str]:
@@ -78,6 +87,8 @@ def problems(
             continue
         named = False
         for number, line in enumerate(text.splitlines(), 1):
+            if external(line):
+                continue
             if dual(line):
                 if path not in duals:
                     found.append(f"{path}:{number}: dual-owner line outside DUAL")
@@ -105,7 +116,7 @@ def substitute(text: str, old: str, new: str) -> str:
         return new.lower() if word == word.lower() and word != old else new
 
     return "".join(
-        line if dual(line) else pattern.sub(swap, line)
+        line if dual(line) or external(line) else pattern.sub(swap, line)
         for line in text.splitlines(keepends=True)
     )
 
