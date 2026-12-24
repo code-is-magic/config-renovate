@@ -20,12 +20,17 @@ IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 ## Owner
 
 The GitHub owner is named in one place, `OWNER` in `tools/owner.py`, and spelt out only in the files
-its `FILES` list holds (the presets' and this repo's `extends`, the Makefile's devkit-core pin, the
+its `FILES` list holds (the presets' and this repo's `extends`, the
 release skill, this README); `tools/resolve_presets.py` reads it from there. `make lint` fails on an
 owner literal anywhere else. The one deliberate exception is `default.json5`'s own-tools matcher,
 which accepts both owners while the fleet moves to the org (`tools/test_presets.py`). Moving this
 repo is `python3 tools/owner.py set <new-owner>` in a PR merged right after the transfer, then a
 release; consumers then change their `extends` to the new owner.
+
+This repository is the organisation's working copy of the original, which stays in place until its
+callers have moved (`MIGRATED_FROM.md`). Repos that have not been copied stay under the personal
+account: `EXTERNAL` in `tools/owner.py` lists them (here the Makefile's devkit-core pin, the release tool); the check does not
+count those coordinates and `set` leaves them alone.
 
 ## Releasing
 
