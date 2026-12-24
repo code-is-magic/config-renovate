@@ -110,10 +110,12 @@ class Switch(unittest.TestCase):
         owner.EXTERNAL = (other,)
         try:
             # the external coordinate stays; the rest of its line and a longer name do not
-            text = f"a {other} b Richard-Lynch/x\nc {other}-more\n"
+            # (a `.git` suffix or a full stop after it is still the external repo)
+            text = f"a {other} b Richard-Lynch/x\nc {other}-more\nd {other}.git and {other}.\n"
             self.assertEqual(
                 owner.substitute(text, "Richard-Lynch", "code-is-magic"),
-                f"a {other} b code-is-magic/x\nc code-is-magic/some-external-repo-more\n",
+                f"a {other} b code-is-magic/x\nc code-is-magic/some-external-repo-more\n"
+                f"d {other}.git and {other}.\n",
             )
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)

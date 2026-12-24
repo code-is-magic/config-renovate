@@ -58,7 +58,7 @@ def external() -> re.Pattern[str] | None:
     if not EXTERNAL:
         return None
     names = "|".join(re.escape(name) for name in EXTERNAL)
-    return re.compile(rf"(?<![\w-])(?:{names})(?![\w.-])", re.IGNORECASE)
+    return re.compile(rf"(?<![\w-])(?:{names})(?![\w-])", re.IGNORECASE)
 
 
 def without_external(line: str) -> str:
