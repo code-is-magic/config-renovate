@@ -3,7 +3,7 @@
 The own-tools rule in default.json5 must group the fleet's own packages under either owner, in both
 spellings Renovate sees (`owner/repo` for github-tags and actions, the git URL for a git-tags
 pin), and resolve_presets.py must build the `github>` coordinate for either owner.
-Run: python3 -m unittest discover -s tools -p 'test_*.py' (part of `make lint`). Stdlib only.
+Run: python3 -m unittest discover -s tools -p 'test_*.py' (part of `make presets-check`). Stdlib only.
 """
 
 import json
@@ -74,10 +74,11 @@ class Coordinates(unittest.TestCase):
         self.assertEqual(resolve_presets.OWNER, owner.OWNER)
 
     def test_presets_extend_the_current_owner(self) -> None:
-        coordinate = f'"github>{owner.OWNER}/config-renovate:default.json5"'
-        for preset in ("project.json5", "renovate.json5"):
-            with self.subTest(preset=preset):
-                self.assertIn(coordinate, (ROOT / preset).read_text())
+        # renovate.json5 is template-core's: it extends project.json5, which extends the default.
+        for file, preset in (("project.json5", "default.json5"), ("renovate.json5", "project.json5")):
+            with self.subTest(file=file):
+                coordinate = f'"github>{owner.OWNER}/config-renovate:{preset}"'
+                self.assertIn(coordinate, (ROOT / file).read_text())
 
 
 if __name__ == "__main__":

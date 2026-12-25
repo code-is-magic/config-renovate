@@ -1,0 +1,8 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v2.3.1
+_src_path: gh:Richard-Lynch/template-core
+codeowners: '@code-is-magic/maintainers'
+description: Shared Renovate presets
+project_name: config-renovate
+repo_owner: code-is-magic
+stacks: []
