@@ -31,11 +31,10 @@ FILES = (
     ".claude/skills/release/SKILL.md",
     "README.md",
     "REPO.md",
-    "project.json5",
 )
 # Files that may carry a dual-owner line.
-# default.json5's own-tools matcher accepts both owners until the last repo has moved (cleanup C1).
-DUAL: tuple[str, ...] = ("default.json5",)
+# The own-tools and Copier matchers accept both fleet owners.
+DUAL: tuple[str, ...] = ("default.json5", "project.json5")
 # Repos that stay under another owner: this repo is the organisation's working copy of the
 # original, and these have not been copied or moved. `check` does not count such a coordinate
 # and `set` leaves it alone; everything else on the same line is treated as usual.

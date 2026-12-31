@@ -73,12 +73,19 @@ class Coordinates(unittest.TestCase):
     def test_resolves_at_the_current_owner(self) -> None:
         self.assertEqual(resolve_presets.OWNER, owner.OWNER)
 
-    def test_presets_extend_the_current_owner(self) -> None:
-        # renovate.json5 is template-core's: it extends project.json5, which extends the default.
-        for file, preset in (("project.json5", "default.json5"), ("renovate.json5", "project.json5")):
-            with self.subTest(file=file):
-                coordinate = f'"github>{owner.OWNER}/config-renovate:{preset}"'
-                self.assertIn(coordinate, (ROOT / file).read_text())
+    def test_repo_uses_the_current_owner(self) -> None:
+        self.assertIn(
+            f'"github>{owner.OWNER}/config-renovate:project.json5"',
+            (ROOT / "renovate.json5").read_text(),
+        )
+
+    def test_project_resolves_default_at_its_own_ref(self) -> None:
+        self.assertIn('extends: ["./default.json5"],', (ROOT / "project.json5").read_text())
+
+    def test_preset_updates_stay_manual(self) -> None:
+        project = (ROOT / "project.json5").read_text()
+        self.assertIn('"renovate-config": { enabled: false }', project)
+        self.assertNotIn('"renovate-config"', (ROOT / "default.json5").read_text())
 
 
 if __name__ == "__main__":

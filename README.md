@@ -4,10 +4,13 @@ Shared Renovate presets.
 
 | ID | Preset | Extend with | For |
 | --- | --- | --- | --- |
-| R1 | `default.json5` | `github>code-is-magic/config-renovate` | Any repo (incl. template-python-app and ci themselves) |
-| R2 | `project.json5` | `github>code-is-magic/config-renovate:project` | Repos generated from template-python-app: adds `ignorePaths` for template-owned files |
+| R1 | `default.json5` | `github>code-is-magic/config-renovate:default.json5` | Standalone repos, including template-core |
+| R2 | `project.json5` | `github>code-is-magic/config-renovate:project.json5` | Generated projects using Copier |
 
-Project repos render `minimumReleaseAge` themselves from the template's `cooldown_days` constant.
+Projects set `minimumReleaseAge` from the template's `cooldown_days`. The project preset
+looks up all `gh:` Copier sources as GitHub tags. Only templates from the two fleet owners skip
+the cooldown. The project preset resolves its default preset by relative path, so they always
+come from the same revision. The preset manager stays disabled for generated projects.
 
 A pin Renovate can't otherwise see opts in with a marker on the line above it: a Dockerfile
 `ARG <NAME>_VERSION=...`, or a whole string literal in any Python file (tag and digest update together):
@@ -17,13 +20,22 @@ A pin Renovate can't otherwise see opts in with a marker on the line above it: a
 IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 ```
 
+In a Dockerfile or Dockerfile.jinja, use a Git tag and a full commit together. The marker opts
+the following argument into updates. If `depName` is itself the Git URL, omit `packageName`.
+
+```dockerfile
+# renovate: datasource=git-tags depName=org/tool packageName=https://github.com/org/tool version=v1.2.3
+ARG TOOL_REF=0123456789abcdef0123456789abcdef01234567
+```
+
 ## Owner
 
 The GitHub owner is named in one place, `OWNER` in `tools/owner.py`, and spelt out only in the files
-its `FILES` list holds (the presets' `extends`, the release skill,
-`REPO.md`, this README) and in template-core's files, which follow its answer `repo_owner`; `tools/resolve_presets.py` reads it from there. `make presets-check` fails on an
-owner literal anywhere else. The one deliberate exception is `default.json5`'s own-tools matcher,
-which accepts both owners while the fleet moves to the org (`tools/test_presets.py`). Moving this
+its `FILES` list holds (the release skill,
+`REPO.md`, this README) and in template-core's files, which follow its answer `repo_owner`.
+`tools/resolve_presets.py` imports `OWNER`. `make presets-check` fails on an
+owner literal anywhere else. The own-tools and Copier matchers
+accept both owners while the fleet moves to the org. Moving this
 repo is `python3 tools/owner.py set <new-owner>` in a PR merged right after the transfer, then a
 release; consumers then change their `extends` to the new owner.
 
