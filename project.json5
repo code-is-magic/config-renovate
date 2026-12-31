@@ -2,7 +2,8 @@
 // template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>code-is-magic/config-renovate:default.json5"],
+  // Resolve both presets from the same commit, including when the consumer pins a ref.
+  extends: ["./default.json5"],
   // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
   // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
   // substring of a real path, which leaves only the root-anchored glob match.
@@ -20,7 +21,12 @@
       matchDepNames: ["/^gh:/"],
       overrideDatasource: "github-tags",
       overridePackageName: "{{{replace '^gh:' '' depName}}}",
-      // Our own template, not third-party code: the supply-chain cooldown does not apply (AU1).
+    },
+    {
+      // Only the fleet's own templates skip the cooldown (tools/test_copier_rules.py).
+      // The final i matches GitHub's case-insensitive owner names.
+      matchManagers: ["copier"],
+      matchDepNames: ["/^gh:(Richard-Lynch|code-is-magic)//i"],
       minimumReleaseAge: null,
     },
     {
